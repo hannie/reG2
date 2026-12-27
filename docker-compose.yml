@@ -1,0 +1,26 @@
+services:
+  web-build:
+    build:
+      context: .
+      dockerfile: port/web/Dockerfile
+    image: reg2-web-builder:latest
+    volumes:
+      - .:/src:ro
+      - reg2-web-build:/work/build
+      - ./build/web:/out
+    environment:
+      - GTA2_VERSION=${GTA2_VERSION:-}
+
+  web-serve:
+    image: python:3.12-alpine
+    depends_on:
+      web-build:
+        condition: service_completed_successfully
+    command: ["python3", "-m", "http.server", "--bind", "0.0.0.0", "-d", "/out/site", "8000"]
+    ports:
+      - "${PORT:-8000}:8000"
+    volumes:
+      - ./build/web:/out:ro
+
+volumes:
+  reg2-web-build:

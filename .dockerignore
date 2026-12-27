@@ -1,0 +1,6 @@
+*
+!port/packaging/versions.sh
+!port/packaging/fetch.sh
+!port/web/deps.sh
+!port/web/docker-build.sh
+!port/3rdParty/libbink/LICENSE

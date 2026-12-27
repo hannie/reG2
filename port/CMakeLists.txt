@@ -36,6 +36,7 @@ include_directories(${CMAKE_CURRENT_BINARY_DIR})
 
 # The game sources are the VC6 build's gta2_lib_src list, so upstream additions come along on merges.
 file(READ ${ROOT}/CMakeLists.txt top)
+string(REPLACE "\r\n" "\n" top "${top}")
 string(REGEX MATCH "set\\(gta2_lib_src\n([^)]*)\\)" _ "${top}")
 string(REGEX MATCHALL "Source/[^\n ]+\\.cpp" lib_src "${CMAKE_MATCH_1}")
 list(REMOVE_ITEM lib_src Source/ImGuiDebug.cpp)

@@ -15,6 +15,8 @@ DirectPlay stays the compat layer's stub.
 | `port/web/asyncify_only.json` | The only functions Asyncify instruments |
 | `port/web/site/` | The page: `index.html`, `style.css`, `app.js`, `storage.js`, `touch.js`, `i18n.js`, `import-worker.js`, `sw.js`, `manifest.webmanifest`, fonts and vendored libraries |
 | `port/web/home/`, `port/web/ds.css` | The project's landing page at the site's root (its own README) |
+| `port/web/Dockerfile`, `port/web/docker-build.sh` | Docker image with Emscripten 7.0.1 and prebuilt Wasm dependencies (`deps.sh`), plus the build entrypoint |
+| `docker-compose.yml`, `.dockerignore` | Compose services (`web-build`, `web-serve`) to compile the web build and serve it locally without host dependencies |
 | `.github/workflows/web.yml` | Builds the site; on `main`, publishes it on GitHub Pages |
 
 ## Build and run locally
@@ -37,6 +39,19 @@ upload bytes, long tasks and page events. Session toggles, to compare frame rate
 `?fps=N` (frame limit, 0 every refresh), `?scale=F` (canvas resolution), `?msaa=N`, `?bloom=0`, `?nofx=1` (the
 ENHANCED rendering passes off). `?soundlog` logs, once a second, the sounds started, those restarted before the
 mixer reached them, and the time from a start to the mix that plays it (`GTA2_SOUND_LOG` natively); `=2` adds a line per start and per first mix.
+
+### With Docker
+
+The repository's Docker Compose setup (`docker-compose.yml`, `port/web/Dockerfile`) is specifically for **building the WebAssembly web build and running its local web server** (not the native desktop builds or the dedicated multiplayer server). It bakes Emscripten `7.0.1` and the WebAssembly dependencies (`deps.sh`) into the `reg2-web-builder:latest` image, caches incremental Ninja build files in the `reg2-web-build` volume, and writes the assembled static site to `build/web/site` (ignored by git).
+
+```bash
+docker compose up                        # build the web site and serve at http://localhost:8000/
+docker compose run --rm web-build        # recompile incrementally into build/web/site
+docker compose up --no-deps web-serve    # serve an existing build/web/site without rebuilding
+docker compose down -v                   # remove containers and clear the cached Ninja build volume
+```
+
+Set `PORT` to serve on a different port (for example, `PORT=8080 docker compose up --no-deps web-serve`; on PowerShell, `$env:PORT=8080; docker compose up --no-deps web-serve`).
 
 ### Frame rate in a browser
 
